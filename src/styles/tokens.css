@@ -1,0 +1,86 @@
+/* PLAN.md §1.3 — design tokens. Light = "Market open", dark = "After hours". */
+:root {
+  color-scheme: light;
+  /* colour — light / "Market open" */
+  --bg: #F3F1EC; --surface: #FBFAF7; --surface-2: #E9E6DF;
+  --fg: #0E0E10; --fg-2: #5C5A55; --fg-3: #6B6963;
+  --line: rgb(14 14 16 / .14); --line-strong: rgb(14 14 16 / .85);
+  --signal: #FF2D00; --signal-text: #C42300; --on-signal: #0E0E10;
+  --up: #0E8A4B;
+  /* nav glass: sheen (over the lens) or fill (no lens), light, selected tab, shadow */
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / .34), rgb(255 255 255 / .12));
+  --glass-fill: rgb(250 249 246 / .72);
+  --glass-shine: 1; --glass-glow: rgb(255 255 255 / .6);
+  --glass-tab: rgb(14 14 16 / .085);
+  --glass-tab-edge: 0 0 0 .5px rgb(14 14 16 / .05) inset, 0 1px 2px rgb(14 14 16 / .06) inset;
+  --glass-shadow: 0 0 0 .5px rgb(14 14 16 / .1), 0 1px 3px rgb(14 14 16 / .06), 0 10px 34px rgb(14 14 16 / .14);
+  --grain-opacity: .04;
+  --shadow-float: 0 8px 30px rgb(14 14 16 / .12), 0 1px 0 rgb(255 255 255 / .6) inset;
+
+  /* type */
+  --font-display: "Archivo Variable", "Arial Narrow", Impact, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --fs-mono-xs: clamp(0.6875rem, 0.66rem + 0.1vw, 0.75rem);
+  --fs-sm: clamp(0.875rem, 0.84rem + 0.15vw, 0.9375rem);
+  --fs-base: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --fs-lead: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  --fs-h4: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+  --fs-h3: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --fs-h2: clamp(3rem, 2rem + 5vw, 7.5rem);
+  --fs-display: clamp(5.5rem, 0.5rem + 20vw, 22rem);
+  --fs-email: clamp(1.75rem, 0.5rem + 6.6vw, 7.5rem);
+  --lh-display: .82; --lh-heading: .95; --lh-body: 1.55;
+
+  /* spacing (4px base) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  --space-9: 96px; --space-10: 128px; --space-11: 192px;
+  --gutter: clamp(20px, 4vw, 64px);
+  --section-y: clamp(72px, min(7vw, 12svh), 160px); /* half the gap between two sections */
+  --footer-h: calc(85px + var(--frame)); /* height of Footer.astro in one row */
+  --grid-gap: clamp(16px, 2vw, 32px);
+  --container: 1440px;
+  --frame: clamp(6px, 0.8vw, 12px);
+  --nav-h: 54px;
+
+  /* radii */
+  --r-xs: 4px; --r-s: 8px; --r-m: 16px; --r-l: 24px; --r-pill: 999px;
+
+  /* borders */
+  --hair: 1px; --rule: 1.5px;
+
+  /* z-index */
+  --z-base: 1; --z-sticky: 20; --z-rain: 60; --z-sweep: 70; --z-nav: 80; --z-toast: 85; --z-grain: 90; --z-cursor: 95;
+
+  /* motion */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-in: cubic-bezier(.5, 0, .75, 0);
+  --dur-1: 150ms; --dur-2: 250ms; --dur-3: 400ms; --dur-4: 600ms; --dur-5: 900ms; --dur-6: 1200ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0E0E10; --surface: #17171A; --surface-2: #202024;
+  --fg: #F3F1EC; --fg-2: #9C9A94; --fg-3: #8A8880;
+  --line: rgb(243 241 236 / .14); --line-strong: rgb(243 241 236 / .85);
+  --signal-text: #FF2D00; --up: #14B866;
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / .015));
+  --glass-fill: rgb(34 34 38 / .72);
+  --glass-shine: .8; --glass-glow: rgb(255 255 255 / .12);
+  --glass-tab: rgb(255 255 255 / .15);
+  --glass-tab-edge: 0 .5px .5px rgb(255 255 255 / .28) inset, 0 -.5px .5px rgb(255 255 255 / .1) inset;
+  --glass-shadow: 0 0 0 .5px rgb(0 0 0 / .4), 0 10px 34px rgb(0 0 0 / .42);
+  --grain-opacity: .06;
+  --shadow-float: 0 8px 30px rgb(0 0 0 / .5), 0 1px 0 rgb(255 255 255 / .06) inset;
+}
+
+/* Market mood (nav Bull/Bear switch). Visits open in "bull"; "bear" is the base red signal;
+   "bull" swaps the signal to green everywhere it is used. */
+:root[data-accent="bull"] { --signal: #0A9651; --signal-text: #0A7440; }
+:root[data-theme="dark"][data-accent="bull"] { --signal: #1ED67F; --signal-text: #1ED67F; }
+
+/* The footer wraps onto more rows on phones. */
+@media (max-width: 639.98px) { :root { --footer-h: calc(162px + var(--frame)); --nav-h: 50px; } }

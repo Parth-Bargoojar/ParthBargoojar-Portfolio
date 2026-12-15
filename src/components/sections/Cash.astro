@@ -1,0 +1,129 @@
+---
+// Stack of dollar bundles (motion/cash.ts makes it jump, and rain on the fifth press). Same drawing rules as the coins and
+// the portrait: ink outline, cream sticker edge around the whole shape, flat two-tone shading.
+// Each bundle is a real box projected from 3D, so they can sit at slightly different angles.
+const L = 100, D = 48, H = 15;          // bundle: length, depth, height
+const PITCH = 0.64;                     // how far we look down on it
+const sp = Math.sin(PITCH), cp = Math.cos(PITCH);
+const BAND = 12;                        // half the width of the paper band
+
+const r = (n: number) => Math.round(n * 100) / 100;
+type P = [number, number];
+const poly = (pts: P[]) => `M${pts.map((p) => p.map(r).join(' ')).join('L')}Z`;
+
+// Outline of a set of points (convex hull, monotone chain).
+function hull(points: P[]): P[] {
+  const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const turn = (o: P, a: P, b: P) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list: P[]) => list.reduce<P[]>((out, p) => {
+    while (out.length > 1 && turn(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop();
+    return [...out, p];
+  }, []);
+  return [...half(pts).slice(0, -1), ...half([...pts].reverse()).slice(0, -1)];
+}
+
+const bundles = [
+  { yaw: -0.3, dx: 0, dz: 0 },
+  { yaw: -0.39, dx: 2.5, dz: -1 },
+  { yaw: -0.24, dx: -2.5, dz: 1 },
+  { yaw: -0.34, dx: 1, dz: 0 },
+].map(({ yaw, dx, dz }, i) => {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const at = (x: number, y: number, z: number): P => [
+    dx + x * c + z * s,
+    (dz - x * s + z * c) * sp - (i * H + y) * cp,
+  ];
+  const x = L / 2, z = D / 2;
+  const box = [-x, x].flatMap((a) => [0, H].flatMap((b) => [-z, z].map((d) => at(a, b, d))));
+  const lineF = (y: number, a: number, b: number) => `M${at(a, y, z).map(r).join(' ')}L${at(b, y, z).map(r).join(' ')}`;
+  const lineR = (y: number, a: number, b: number) => `M${at(x, y, a).map(r).join(' ')}L${at(x, y, b).map(r).join(' ')}`;
+  const o = at(0, H, 0);
+  return {
+    outline: poly(hull(box)),
+    front: poly([at(-x, 0, z), at(x, 0, z), at(x, H, z), at(-x, H, z)]),
+    frontShade: poly([at(-x, 0, z), at(-x + 24, 0, z), at(-x + 15, H, z), at(-x, H, z)]),
+    side: poly([at(x, 0, z), at(x, 0, -z), at(x, H, -z), at(x, H, z)]),
+    sheets: [lineF(4, -x + 5, -BAND - 7), lineF(8, -x + 14, -BAND), lineF(11.5, -x + 3, -BAND - 16),
+      lineF(4.5, BAND + 10, x - 4), lineF(8, BAND, x - 13), lineF(11.5, BAND + 14, x - 2),
+      lineR(5, z - 4, -z + 10), lineR(10, z - 12, -z + 4)].join(''),
+    bandFront: poly([at(-BAND, 0, z), at(BAND, 0, z), at(BAND, H, z), at(-BAND, H, z)]),
+    bandShade: poly([at(-BAND, 0, z), at(-BAND + 8, 0, z), at(-BAND + 5, H, z), at(-BAND, H, z)]),
+    edges: `M${at(-x, H, z).map(r).join(' ')}L${at(x, H, z).map(r).join(' ')}L${at(x, H, -z).map(r).join(' ')}M${at(x, H, z).map(r).join(' ')}L${at(x, 0, z).map(r).join(' ')}`,
+    top: `matrix(${[c, -s * sp, s, c * sp, o[0], o[1]].map((n) => Math.round(n * 1e4) / 1e4).join(' ')})`,
+  };
+});
+const last = bundles.length - 1;
+---
+<button class="cash" type="button" aria-label="Stack of cash. Press to make it jump. Five quick presses make it rain." data-cash>
+  <svg viewBox="-62 -67 126 92" aria-hidden="true">
+    <g data-cash-body>
+      {bundles.map((b, i) => <path class="cash__paper" d={b.outline} data-bundle={i} />)}
+      {bundles.map((b, i) => (
+        <g data-bundle={i}>
+          <path class="cash__ink" d={b.outline} />
+          <path d={b.front} fill="#E6DFCE" />
+          <path d={b.frontShade} fill="#C4BAA6" />
+          <path d={b.side} fill="#F4F0E8" />
+          <path class="cash__sheets" d={b.sheets} />
+          <path d={b.bandFront} fill="#F7931A" />
+          <path d={b.bandShade} fill="#D5700C" />
+          <path class="cash__line" d={b.bandFront} />
+          <g transform={b.top}>
+            <rect x="-50" y="-24" width="100" height="48" fill="#5CC26B" />
+            <path d="M-50 -24H-30L-40 24H-50Z" fill="#3C9A50" />
+            <rect x="-44.5" y="-18.5" width="89" height="37" rx="5" fill="none" stroke="#1E6A38" stroke-width="1.8" />
+            {i === last && (
+              <>
+                <circle cx="-29" cy="0" r="8" fill="#2F8745" stroke="#1E6A38" stroke-width="1.6" />
+                <circle cx="29" cy="0" r="8" fill="#8ADB91" stroke="#1E6A38" stroke-width="1.6" />
+                <path d="M31 -24H41L27 24H17ZM44.5 -24H48L34 24H30.5Z" fill="#FFFAEB" opacity=".3" />
+              </>
+            )}
+            <rect x={-BAND} y="-24" width={BAND * 2} height="48" fill="#FFB640" />
+            <path d={`M${-BAND} -24V24M${BAND} -24V24`} stroke="#121213" stroke-width="1.7" fill="none" />
+            {i === last && (
+              <>
+                <circle r="15.5" fill="#F4F0E8" stroke="#121213" stroke-width="2" />
+                <path d="M-9.5 -12.2A15.5 15.5 0 0 0 -9.5 12.2A19 19 0 0 1 -9.5 -12.2Z" fill="#CFC6B6" />
+                <text class="cash__sign display" text-anchor="middle" y="8.8">$</text>
+              </>
+            )}
+          </g>
+          <path class="cash__line" d={b.edges} />
+        </g>
+      ))}
+    </g>
+    <g transform="translate(0 -78) rotate(-3)">
+      <g data-cash-sign>
+        {['paper', 'ink', 'fill'].map((l) => <text class={`cash__total display ${l}`} text-anchor="middle" data-cash-total />)}
+      </g>
+    </g>
+  </svg>
+</button>
+
+<style>
+  .cash {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .cash:disabled { cursor: default; }
+  .cash:focus-visible { border-radius: 16px; }
+  .cash svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+  .cash path { stroke-linejoin: round; stroke-linecap: round; }
+  .cash__paper { fill: #F4F0E8; stroke: #F4F0E8; stroke-width: 7.4; }
+  .cash__ink { fill: #121213; stroke: #121213; stroke-width: 4.2; }
+  .cash__line { fill: none; stroke: #121213; stroke-width: 1.7; }
+  .cash__sheets { fill: none; stroke: #8C8270; stroke-width: .9; }
+  .cash__sign { font-size: 26px; fill: #1E6A38; }
+  .cash [data-cash-sign] { visibility: hidden; }
+  .cash__total { font-size: 23px; letter-spacing: .02em; font-variant-numeric: tabular-nums; stroke-linejoin: round; }
+  .cash__total.paper { fill: #F4F0E8; stroke: #F4F0E8; stroke-width: 9px; }
+  .cash__total.ink { fill: #121213; stroke: #121213; stroke-width: 5.2px; }
+  .cash__total.fill { fill: #7BE08A; }
+</style>

@@ -1,0 +1,178 @@
+---
+import { projects } from '../../data/site';
+import SectionLabel from '../chrome/SectionLabel.astro';
+import Arrow from '../chrome/Arrow.astro';
+import ProjectObject from '../objects/ProjectObject.astro';
+---
+<section id="work" class="work" aria-labelledby="work-title">
+  <div class="container-x">
+    <SectionLabel index="01" label="Work" id="work-title" />
+
+    <ol class="work__list" data-work-list>
+      {projects.map((p, i) => (
+        <li class="row" data-row data-reveal="row" data-slug={p.slug}>
+          <span class="row__rule" aria-hidden="true" data-row-rule></span>
+          <span class="row__index mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="row__name display">
+            <a class="row__link" href={p.primary.href} target="_blank" rel="noopener" data-row-link>
+              <span class="row__name-rise" data-row-name><span class="row__name-inner">{p.name}</span></span>
+              <span class="sr-only">, {p.primary.label.toLowerCase()} site (opens in a new tab)</span>
+            </a>
+          </h3>
+          <div class="row__object"><ProjectObject slug={p.slug} /></div>
+          <div class="row__meta">
+            <p class="row__line">{p.line}</p>
+            <p class="row__tech mono">{p.tech.join(' · ')}</p>
+          </div>
+          <div class="row__links mono">
+            <span class="row__primary" aria-hidden="true">{p.primary.label}<Arrow /></span>
+            {p.secondary && (
+              <a class="row__secondary" href={p.secondary.href} target="_blank" rel="noopener">
+                {p.secondary.label}<Arrow />
+                <span class="sr-only">: {p.name} (opens in a new tab)</span>
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .work {
+    padding-block: var(--section-y);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .work__list {
+    list-style: none;
+    margin: clamp(20px, min(5vw, 3.2svh), 72px) 0 0;
+    padding: 0;
+    border-bottom: var(--hair) solid var(--line);
+  }
+
+  .row {
+    --object: clamp(112px, min(12vw, 18svh), 184px);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(104px, 30vw, 190px);
+    grid-template-areas: 'index index' 'name name' 'meta object' 'links object';
+    gap: 10px 16px;
+    padding-block: clamp(22px, min(3.2vw, 4svh), 44px);
+  }
+  @media (min-width: 1024px) {
+    .row {
+      grid-template-columns: 3rem minmax(0, 5.4fr) var(--object) minmax(0, 3.6fr);
+      grid-template-areas: 'index name object meta' 'index name object links';
+      padding-block: clamp(7px, 4svh - 22px, 36px); /* five rows fit one screen */
+      align-items: center;
+      column-gap: var(--grid-gap);
+    }
+    .row__meta { align-self: end; gap: 6px; }
+    .row__line { line-height: 1.45; }
+  }
+  @media (min-width: 1280px) {
+    .row {
+      --object: clamp(112px, min(10.5vw, 18svh), 184px);
+      grid-template-columns: 3rem minmax(0, 5.3fr) var(--object) minmax(0, 3.2fr) minmax(0, 1.5fr);
+      grid-template-areas: 'index name object meta links';
+    }
+    .row__meta { align-self: center; }
+  }
+  @media (min-width: 1500px) {
+    .row { --object: clamp(112px, min(12vw, 18svh), 184px); grid-template-columns: 3rem minmax(0, 5.4fr) var(--object) minmax(0, 3fr) minmax(0, 1.6fr); }
+  }
+  .row__index { grid-area: index; }
+  .row__name { grid-area: name; }
+  .row__object { grid-area: object; align-self: center; margin-block: -14px; } /* the art may reach into the row padding */
+  .row__meta { grid-area: meta; }
+  .row__links { grid-area: links; }
+
+  .row__rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--hair);
+    background: var(--line);
+    transform-origin: left center;
+  }
+  .row__rule::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--signal);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .4s var(--ease-out);
+  }
+  .row:hover .row__rule::after,
+  .row:has(:focus-visible) .row__rule::after { transform: scaleX(1); }
+
+  .row__index { color: var(--fg-3); }
+
+  .row__name {
+    margin: 0;
+    font-size: var(--fs-h2);
+    line-height: var(--lh-heading);
+    word-spacing: .08em;
+  }
+  @media (min-width: 1280px) { .row__name { font-size: min(var(--fs-h2), 13svh); } }
+  .row__link { position: static; display: inline-block; }
+  .row__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .row__link:focus-visible { outline: none; }
+  .row__link:focus-visible::after {
+    outline: 2px solid var(--signal);
+    outline-offset: 4px;
+    border-radius: var(--r-xs);
+  }
+  /* The reveal animates .row__name-rise; the hover shift lives on .row__name-inner.
+     Keeping them on separate elements stops the CSS transition from fighting GSAP. */
+  .row__name-rise { display: inline-block; }
+  .row__name-inner {
+    display: inline-block;
+    transition: transform .4s var(--ease-out), color .4s var(--ease-out);
+  }
+  .row:hover .row__name-inner,
+  .row:has(:focus-visible) .row__name-inner { transform: translateX(12px); }
+
+  .row__meta { display: grid; gap: 8px; }
+  .row__line { margin: 0; color: var(--fg-2); max-width: 40ch; }
+  .row__tech { margin: 0; color: var(--fg-3); }
+
+  .row__links {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    color: var(--fg-3);
+  }
+  @media (min-width: 1280px) { .row__links { justify-content: flex-end; } }
+  .row__primary, .row__secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .row__primary { color: var(--fg); }
+  .row__secondary {
+    position: relative;
+    z-index: 2;
+    color: var(--fg-2);
+    transition: color .25s var(--ease-out);
+  }
+  .row__secondary:hover { color: var(--signal-text); }
+  .row :global(.arrow) { transition: transform .4s var(--ease-out); }
+  .row:hover .row__primary :global(.arrow),
+  .row__secondary:hover :global(.arrow) { transform: translate(3px, -3px); }
+
+  @media (max-width: 1023.98px) {
+    .row__links { margin-top: 4px; }
+  }
+</style>

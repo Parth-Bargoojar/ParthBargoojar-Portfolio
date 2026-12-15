@@ -1,0 +1,40 @@
+---
+// Decorative coded preview of BoardRoom: pinned cards joined by string on a board.
+const cards = [
+  { x: 28, y: 46, w: 92, h: 64 },
+  { x: 150, y: 30, w: 80, h: 92 },
+  { x: 252, y: 58, w: 84, h: 60 },
+  { x: 86, y: 146, w: 104, h: 62 },
+  { x: 226, y: 150, w: 92, h: 58 },
+];
+const pins = cards.map((c) => [c.x + c.w / 2, c.y + 6]);
+const strings = [[0, 1], [1, 2], [0, 3], [3, 4], [1, 4]];
+---
+<div class="mock mock--boardroom" data-mock="boardroom">
+  <svg viewBox="0 0 360 240" width="360" height="240">
+    <defs>
+      <pattern id="br-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r="1" class="dot" />
+      </pattern>
+    </defs>
+    <rect width="360" height="240" fill="url(#br-dots)" />
+    {cards.map((c) => (
+      <g>
+        <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="3" class="card" />
+        <rect x={c.x + 10} y={c.y + 18} width={c.w * 0.62} height="5" rx="2" class="ink" />
+        <rect x={c.x + 10} y={c.y + 30} width={c.w * 0.44} height="4" rx="2" class="ink2" />
+        <rect x={c.x + 10} y={c.y + 40} width={c.w * 0.52} height="4" rx="2" class="ink2" />
+      </g>
+    ))}
+    {strings.map(([a, b]) => (
+      <line x1={pins[a][0]} y1={pins[a][1]} x2={pins[b][0]} y2={pins[b][1]} class="string" />
+    ))}
+    {pins.map(([x, y], i) => (
+      <g>
+        {i < 3 && <circle cx={x} cy={y} r="6" class="ping" data-ping />}
+        <circle cx={x} cy={y} r="3.2" class="pin" />
+      </g>
+    ))}
+  </svg>
+  <span class="mock__tag mono">BoardRoom</span>
+</div>

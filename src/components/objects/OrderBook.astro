@@ -1,0 +1,118 @@
+---
+// Order Book: an open pop-up book. Buy orders lie on the left page, sell orders on the right, and
+// the price stands up out of it as candles. Projected from real 3D like the table and the cash.
+const YAW = -0.3, PITCH = 0.74;
+const c = Math.cos(YAW), s = Math.sin(YAW), sp = Math.sin(PITCH), cp = Math.cos(PITCH);
+const r = (n: number) => Math.round(n * 100) / 100;
+type V = [number, number, number];
+const LIFT = 11;
+const at = ([x, y, z]: V) => [x * c + z * s, (-x * s + z * c) * sp - y * cp + LIFT];
+const poly = (pts: V[]) => `M${pts.map((p) => at(p).map(r).join(' ')).join('L')}Z`;
+const line = (pts: V[]) => `M${pts.map((p) => at(p).map(r).join(' ')).join('L')}`;
+
+const X = 47, Z = 25, COVER = 6, EDGE = 5;
+// The pages rise steeply from the spine, then settle towards the outer edge.
+const top = (x: number) => {
+  const u = Math.abs(x) / X;
+  return COVER + 1.5 + 8 * (1 - (1 - Math.min(u / 0.34, 1)) ** 2) - 3 * Math.max(0, (u - 0.34) / 0.66) ** 2;
+};
+const span = (a: number, b: number, n = 12) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
+const strip = (a: number, b: number) => poly([
+  ...span(a, b).map((x): V => [x, top(x), Z]), ...span(b, a).map((x): V => [x, top(x), -Z]),
+]);
+
+const cx = X + EDGE, cz = Z + EDGE;
+const cover = {
+  front: poly([[-cx, 0, cz], [cx, 0, cz], [cx, COVER, cz], [-cx, COVER, cz]]),
+  side: poly([[cx, 0, cz], [cx, 0, -cz], [cx, COVER, -cz], [cx, COVER, cz]]),
+  top: poly([[-cx, COVER, cz], [cx, COVER, cz], [cx, COVER, -cz], [-cx, COVER, -cz]]),
+};
+const pages = {
+  front: poly([[-X, COVER, Z], ...span(-X, X, 28).map((x): V => [x, top(x), Z]), [X, COVER, Z]]),
+  side: poly([[X, COVER, Z], [X, COVER, -Z], [X, top(X), -Z], [X, top(X), Z]]),
+  left: strip(-X, 0), right: strip(0, X), leftShade: strip(-10, 0), rightShade: strip(0, 6),
+  // Sheets seen along the front edge.
+  sheets: [0.35, 0.68].map((k) => [[-X + 3, -9], [9, X - 3]].map(([a, b]) =>
+    line(span(a, b).map((x): V => [x, COVER + (top(x) - COVER) * k, Z]))).join('')).join(''),
+};
+const outline = [...Object.values(cover), pages.front, pages.side, pages.left, pages.right].join('');
+
+// Orders lie flat on the pages. Each one reaches out from the spine, where they meet and match.
+const o = at([0, 14.6, 0]);
+const plane = `matrix(${[c, -s * sp, s, c * sp].map((n) => Math.round(n * 1e4) / 1e4).join(' ')} ${o.map(r).join(' ')})`;
+const rows = [-1, 6, 13, 20].map((z, i) => ({ z, bid: [24, 32, 18, 28][i], ask: [31, 20, 33, 23][i] }));
+const INNER = 8;
+
+const sticks = [
+  { x: -29, base: 14, foot: 6, body: 14, wick: 13, up: false },
+  { x: 1, base: 8, foot: 8, body: 20, wick: 14, up: true },
+  { x: 30, base: 14, foot: 6, body: 30, wick: 14, up: true },
+].map(({ x, base, foot, body, wick, up }) => {
+  const w = 5.6, z = -14, lo = base + foot, hi = lo + body;
+  const f = {
+    front: poly([[x - w, lo, z + w], [x + w, lo, z + w], [x + w, hi, z + w], [x - w, hi, z + w]]),
+    side: poly([[x + w, lo, z + w], [x + w, lo, z - w], [x + w, hi, z - w], [x + w, hi, z + w]]),
+    top: poly([[x - w, hi, z + w], [x + w, hi, z + w], [x + w, hi, z - w], [x - w, hi, z - w]]),
+  };
+  return { ...f, all: f.front + f.side + f.top, foot: line([[x, base, z], [x, lo + 1, z]]), wick: line([[x, hi, z], [x, hi + wick, z]]),
+    origin: at([x, base, z]).map(r).join(' '), skin: up ? ['#3C9A50', '#5CC26B', '#93E09A'] : ['#C92216', '#FF4B33', '#FF8A73'] };
+});
+---
+<svg viewBox="-64 -50 128 96" aria-hidden="true">
+  <g data-body>
+    {sticks.map((k, i) => (
+      <g data-stick={i} data-origin={k.origin}><path class="paper" d={k.all} /><path class="stick-paper" d={k.foot + k.wick} /></g>
+    ))}
+    <path class="paper" d={outline} />
+    <path class="ink" d={outline} />
+    <path d={cover.top} fill="#3F7BF2" /><path d={cover.front} fill="#1D4BB0" /><path d={cover.side} fill="#3F7BF2" />
+    <path class="line" d={cover.front + cover.side + cover.top} />
+    <path d={pages.front} fill="#DDD4C1" /><path d={pages.side} fill="#E6DFCE" />
+    <path d={pages.left} fill="#F4F0E8" /><path d={pages.right} fill="#F4F0E8" />
+    <path d={pages.leftShade} fill="#CFC6B6" /><path d={pages.rightShade} fill="#E2DACA" />
+    <path d={pages.sheets} fill="none" stroke="#8C8270" stroke-width=".9" />
+    <path class="line" d={pages.front + pages.side + pages.left + pages.right} />
+
+    <g transform={plane}>
+      {rows.map(({ z, bid, ask }, i) => (
+        <>
+          <g data-bid={i}>
+            <rect x={-INNER - bid} y={z - 2.5} width={bid} height="5" fill="#5CC26B" />
+            <rect x={-INNER - bid} y={z - 2.5} width="5" height="5" fill="#2F8745" />
+            <rect class="order" x={-INNER - bid} y={z - 2.5} width={bid} height="5" />
+          </g>
+          <g data-ask={i}>
+            <rect x={INNER} y={z - 2.5} width={ask} height="5" fill="#FF5A40" />
+            <rect x={INNER + ask - 5} y={z - 2.5} width="5" height="5" fill="#C92216" />
+            <rect class="order" x={INNER} y={z - 2.5} width={ask} height="5" />
+          </g>
+        </>
+      ))}
+    </g>
+
+    {sticks.map((k, i) => (
+      <g data-stick={i} data-origin={k.origin}>
+        <path class="stick-ink" d={k.foot + k.wick} />
+        <path class="ink" d={k.all} />
+        <path d={k.foot + k.wick} fill="none" stroke={k.skin[1]} stroke-width="1.6" />
+        <path d={k.front} fill={k.skin[0]} /><path d={k.side} fill={k.skin[1]} /><path d={k.top} fill={k.skin[2]} />
+        <path class="line" d={k.all} />
+        <path class="stick-ink" d={k.wick} /><path d={k.wick} fill="none" stroke={k.skin[2]} stroke-width="1.8" />
+      </g>
+    ))}
+    {rows.map(({ z }) => (
+      <g transform={`translate(${at([0, 13, z]).map(r).join(' ')})`}>
+        <g data-mini>
+          <circle r="5" fill="#FFB640" stroke="#121213" stroke-width="1.9" />
+          <path d="M-2 -1.6A2.8 2.8 0 0 1 .9 -2.9" fill="none" stroke="#FFF1CF" stroke-width="1.3" />
+        </g>
+      </g>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .stick-paper { fill: none; stroke: #F4F0E8; stroke-width: 9; }
+  .stick-ink { fill: none; stroke: #121213; stroke-width: 5.4; }
+  .order { fill: none; stroke: #121213; stroke-width: 1.5; }
+</style>

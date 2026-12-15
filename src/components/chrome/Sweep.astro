@@ -1,0 +1,52 @@
+---
+// F3: a wall of cartoon candles that crosses the screen when the nav moves to another section
+// (motion/sweep.ts). Wick lengths differ so the edge reads as a chart.
+const wicks = [58, 96, 40, 84, 120, 50, 104, 70, 112, 64];
+---
+<div class="sweep" data-sweep aria-hidden="true">
+  {wicks.map((w, i) => <span class="candle" data-candle style={`--wick-top:${w}px;--wick-bottom:${wicks[(i + 4) % wicks.length]}px`} />)}
+</div>
+
+<style>
+  .sweep {
+    --c: #FF4B33; --c-light: #FF8A73; --c-dark: #D42A18;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100lvh;
+    z-index: var(--z-sweep); /* under the nav, so the glass bends the candles as they pass */
+    display: none;
+    justify-content: center;
+    overflow: hidden;
+    contain: strict;
+  }
+  :global(:root[data-accent="bull"]) .sweep { --c: #5CC26B; --c-light: #93E09A; --c-dark: #37934B; }
+  .sweep.is-on { display: flex; }
+
+  /* Taller than the screen, so the wall stays closed while the candles drift. */
+  .candle {
+    position: relative;
+    flex: 1 1 0;
+    height: 140%;
+    margin: 0 -2px;
+    top: -20%;
+    border: 5px solid #121213;
+    border-radius: 16px;
+    background: linear-gradient(90deg, var(--c-dark) 0 22%, var(--c) 22% 80%, var(--c-light) 80% 90%, var(--c) 90%);
+    box-shadow: 0 0 0 3px #F4F0E8;
+    will-change: transform;
+  }
+  .candle::before, .candle::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 9px);
+    width: 18px;
+    border: 5px solid #121213;
+    background: var(--c);
+    box-shadow: 0 0 0 3px #F4F0E8;
+  }
+  .candle::before { bottom: calc(100% + 1px); height: var(--wick-top); border-bottom: 0; border-radius: 9px 9px 0 0; clip-path: inset(-4px -4px 0); }
+  .candle::after { top: calc(100% + 1px); height: var(--wick-bottom); border-top: 0; border-radius: 0 0 9px 9px; clip-path: inset(0 -4px -4px); }
+
+  @media (max-width: 1023px) { .candle:nth-child(n + 8) { display: none; } }
+  @media (max-width: 639px) { .candle:nth-child(n + 6) { display: none; } }
+</style>

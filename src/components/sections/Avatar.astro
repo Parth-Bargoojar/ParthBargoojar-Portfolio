@@ -1,0 +1,97 @@
+---
+import { site } from '../../data/site';
+import body from '../../assets/avatar/body.webp';
+import jacket from '../../assets/avatar/jacket.webp';
+import neutral from '../../assets/avatar/head-neutral.webp';
+import left from '../../assets/avatar/head-left.webp';
+import right from '../../assets/avatar/head-right.webp';
+import happy from '../../assets/avatar/head-happy.webp';
+import surprised from '../../assets/avatar/head-surprised.webp';
+import sleepy from '../../assets/avatar/head-sleepy.webp';
+import worried from '../../assets/avatar/head-worried.webp';
+
+// Layers share one canvas (see tools/build-avatar.py), so they stack without offsets.
+const heads = { neutral, left, right, happy, surprised, sleepy, worried };
+---
+<button class="avatar" type="button" data-avatar data-reveal="avatar"
+  aria-label={`Cartoon portrait of ${site.name}. Press for a reaction.`}>
+  <span class="avatar__panel" aria-hidden="true" data-avatar-panel></span>
+  <span class="avatar__clip" aria-hidden="true">
+    <span class="avatar__rise" data-avatar-rise>
+      <span class="avatar__lean" data-avatar-lean>
+        <span class="avatar__squash" data-avatar-squash>
+          <span class="avatar__figure" style={`aspect-ratio:${jacket.width}/${jacket.height}`}>
+            <span class="avatar__jacket" style={`--mask:url("${jacket.src}")`}></span>
+            <img class="avatar__body" src={body.src} width={body.width} height={body.height} alt="" loading="lazy" decoding="async" draggable="false" />
+            {Object.entries(heads).map(([pose, img]) => (
+              <img class:list={['avatar__head', { 'is-on': pose === 'neutral' }]} data-pose={pose}
+                src={img.src} width={img.width} height={img.height} alt="" loading="lazy" decoding="async" draggable="false" />
+            ))}
+          </span>
+        </span>
+      </span>
+    </span>
+  </span>
+</button>
+
+<style>
+  .avatar {
+    --r: 28px;
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .avatar span { display: block; }
+
+  /* Chart-paper panel behind the figure; the head rises above its top edge. */
+  .avatar__panel {
+    position: absolute;
+    inset: 30% 0 0;
+    border: var(--hair) solid var(--line);
+    border-radius: var(--r);
+    background:
+      linear-gradient(to right, var(--line) 1px, transparent 1px) center / 44px 44px,
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px) center / 44px 44px,
+      var(--surface-2);
+  }
+
+  /* Cut at the panel's bottom edge and corners only; open at the top and sides. */
+  .avatar__clip {
+    position: relative;
+    clip-path: inset(-20% 0 1px 0 round 0 0 var(--r) var(--r));
+  }
+  .avatar__lean, .avatar__squash, .avatar__figure { transform-origin: 50% 100%; }
+  .avatar__figure {
+    position: relative;
+    width: 84%;
+    margin-inline: auto;
+    /* sits a little low, so leaning never lifts a corner off the edge */
+    top: 14px;
+  }
+  .avatar__jacket {
+    position: absolute;
+    inset: 0;
+    background: var(--signal);
+    -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat;
+    mask: var(--mask) 0 0 / 100% 100% no-repeat;
+  }
+  .avatar__body, .avatar__head { position: absolute; left: 0; width: 100%; height: auto; max-width: none; }
+  .avatar__body { bottom: 0; }
+  .avatar__head { top: 0; visibility: hidden; }
+  .avatar__head:global(.is-on) { visibility: inherit; }
+
+  :global(html:not([data-motion="none"]) .avatar.is-live) .avatar__figure { animation: avatar-breathe 4.4s ease-in-out infinite; }
+  :global(html:not([data-motion="none"]) .avatar.is-asleep) .avatar__figure { animation-duration: 6.5s; }
+  @keyframes avatar-breathe {
+    50% { transform: scale(1.004, 1.013); }
+  }
+</style>

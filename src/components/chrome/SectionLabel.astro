@@ -1,0 +1,15 @@
+---
+interface Props { index: string; label: string; id: string }
+const { index, label, id } = Astro.props;
+---
+<h2 class="section-label mono" id={id} tabindex="-1" data-reveal="label">
+  <span class="section-label__index">{index}</span>
+  <span aria-hidden="true">/</span>
+  <span>{label}</span>
+  <span class="section-label__rule" aria-hidden="true" data-label-rule></span>
+</h2>
+
+<style>
+  h2 { margin: 0; font-weight: 500; }
+  h2:focus { outline: none; }
+</style>

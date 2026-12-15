@@ -1,0 +1,62 @@
+---
+// Boardroom: a planning table with sticky notes, projected from real 3D boxes like the cash stack.
+const YAW = -0.3, PITCH = 0.74;
+const c = Math.cos(YAW), s = Math.sin(YAW), sp = Math.sin(PITCH), cp = Math.cos(PITCH);
+const r = (n: number) => Math.round(n * 100) / 100;
+type V = [number, number, number];
+const LIFT = 4; // moves the drawing to the middle of its viewBox
+const at = ([x, y, z]: V) => [x * c + z * s, (-x * s + z * c) * sp - y * cp + LIFT];
+const quad = (...pts: V[]) => `M${pts.map((p) => at(p).map(r).join(' ')).join('L')}Z`;
+
+const X = 51, Z = 31, TOP = 25, THICK = 7;
+const front = quad([-X, TOP - THICK, Z], [X, TOP - THICK, Z], [X, TOP, Z], [-X, TOP, Z]);
+const side = quad([X, TOP - THICK, Z], [X, TOP - THICK, -Z], [X, TOP, -Z], [X, TOP, Z]);
+const top = quad([-X, TOP, Z], [X, TOP, Z], [X, TOP, -Z], [-X, TOP, -Z]);
+const felt = quad([-X + 5, TOP, Z - 5], [X - 5, TOP, Z - 5], [X - 5, TOP, -Z + 5], [-X + 5, TOP, -Z + 5]);
+const W = 8;
+const legs = ([[X - W, -Z], [-X, Z - W], [X - W, Z - W]] as const).map(([x, z]) => ({
+  front: quad([x, 0, z + W], [x + W, 0, z + W], [x + W, TOP - THICK, z + W], [x, TOP - THICK, z + W]),
+  side: quad([x + W, 0, z + W], [x + W, 0, z], [x + W, TOP - THICK, z], [x + W, TOP - THICK, z + W]),
+}));
+const outline = [...legs.flatMap((l) => [l.front, l.side]), front, side, top].join('');
+
+// Lying flat on the table: a matrix for the plane, and the screen position of each slot.
+const plane = [c, -s * sp, s, c * sp].map((n) => Math.round(n * 1e4) / 1e4).join(' ');
+const slots = [-30.5, 0, 30.5].flatMap((x) => [-12.5, 12.5].map((z) => at([x, TOP, z]).map(r)));
+const lanes = [-15.25, 15.25].map((x) => `M${at([x, TOP, -Z + 9]).map(r).join(' ')}L${at([x, TOP, Z - 9]).map(r).join(' ')}`).join('');
+const notes = [
+  { slot: 0, fill: '#FFB640', shade: '#E8930F' },
+  { slot: 1, fill: '#8ADB91', shade: '#5CC26B' },
+  { slot: 2, fill: '#FF6A4A', shade: '#E0381A' },
+  { slot: 4, fill: '#C3A2FF', shade: '#9B6BF2' },
+  { slot: 5, fill: '#FFB640', shade: '#E8930F' },
+];
+---
+<svg viewBox="-64 -50 128 96" aria-hidden="true" data-slots={JSON.stringify(slots)}>
+  <g data-body>
+    <path class="paper" d={outline} />
+    <path class="ink" d={outline} />
+    {legs.map((l) => (
+      <>
+        <path d={l.front} fill="#8A4B22" /><path d={l.side} fill="#B5703A" />
+        <path class="line" d={l.front + l.side} />
+      </>
+    ))}
+    <path d={front} fill="#9A5628" />
+    <path d={side} fill="#C98548" />
+    <path d={top} fill="#E0A266" />
+    <path d={felt} fill="#2B3F66" />
+    <path d={lanes} stroke="#6C86B8" stroke-width="1.2" stroke-dasharray="3 3" fill="none" />
+    <path class="line" d={front + side + top + felt} />
+  </g>
+  {notes.map((n) => (
+    <g data-note={n.slot} transform={`translate(${slots[n.slot].join(' ')})`}>
+      <g transform={`matrix(${plane} 0 0)`}>
+        <rect x="-11.5" y="-9.5" width="23" height="19" rx="1" fill={n.fill} />
+        <path d="M-11.5 4.5H11.5V9.5H-11.5Z" fill={n.shade} />
+        <path d="M-7 -4.5H6M-7 .2H2" stroke="#121213" stroke-width="1.7" fill="none" />
+        <rect class="line" x="-11.5" y="-9.5" width="23" height="19" rx="1" />
+      </g>
+    </g>
+  ))}
+</svg>

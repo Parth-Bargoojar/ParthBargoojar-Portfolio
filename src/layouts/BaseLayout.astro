@@ -1,0 +1,111 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+import NavPill from '../components/chrome/NavPill.astro';
+import Toast from '../components/chrome/Toast.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { title = site.title, description = site.description, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = new URL('/og.png', site.url).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  description: site.description,
+  homeLocation: { '@type': 'Place', name: site.location },
+  sameAs: site.socials.map((s) => s.href),
+};
+---
+<!doctype html>
+<html lang="en" data-theme="light" data-accent="bull" data-motion="lite">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Theme + motion tier before first paint (no flash). See PLAN §1.1 and §4.0. -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement, t, m;
+        var a;
+        try { t = localStorage.getItem('theme'); m = localStorage.getItem('motion'); a = sessionStorage.getItem('accent'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = t;
+        // Every visit opens in a bull market; a switch to bear lasts until the tab is closed.
+        d.dataset.accent = a === 'bear' ? 'bear' : 'bull';
+        var full = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches &&
+          !(navigator.connection && navigator.connection.saveData);
+        // Motion is always on to begin with; only the footer's Motion switch turns it off.
+        d.dataset.motion = m === 'off' ? 'none' : full ? 'full' : 'lite';
+        d.classList.add('js');
+        setTimeout(function () { if (!d.classList.contains('motion-ready')) d.classList.remove('js'); }, 2500);
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#F3F1EC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E0E10" media="(prefers-color-scheme: dark)" />
+    {/* The P coin (tools/build-icons.mjs). Browsers hold on to icons, so raise v when it changes. */}
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <NavPill />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="after" />
+    <div class="frame" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <Toast />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: calc(var(--z-cursor) + 1);
+    padding: 10px 16px;
+    border-radius: var(--r-pill);
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono-xs);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus-visible { transform: none; }
+  main:focus { outline: none; }
+</style>

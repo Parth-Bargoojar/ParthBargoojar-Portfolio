@@ -1,0 +1,25 @@
+<div class="toast mono" role="status" aria-live="polite" data-toast></div>
+
+<style>
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--frame) + 24px);
+    z-index: var(--z-toast);
+    padding: 12px 18px;
+    border-radius: var(--r-pill);
+    background: var(--fg);
+    color: var(--bg);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 16px);
+    transition: opacity .25s var(--ease-in), transform .25s var(--ease-in);
+  }
+  .toast:empty { padding: 0; }
+  :global(.toast.is-in) {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition: opacity .35s var(--ease-spring), transform .35s var(--ease-spring);
+  }
+  :global(html[data-motion="none"]) .toast { transform: translate(-50%, 0); }
+</style>

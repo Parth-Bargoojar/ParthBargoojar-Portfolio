@@ -1,0 +1,112 @@
+---
+import { site } from '../../data/site';
+import SectionLabel from '../chrome/SectionLabel.astro';
+import Arrow from '../chrome/Arrow.astro';
+import Cash from './Cash.astro';
+const [user, domain] = site.email.split('@');
+---
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="container-x contact__inner">
+    <SectionLabel index="03" label="Contact" id="contact-title" />
+
+    <div class="contact__body">
+      <button
+        class="email display"
+        type="button"
+        data-copy={site.email}
+        aria-label={`Copy email address ${site.email}`}
+      >
+        <span class="email__line" data-reveal="email">{user}@</span>
+        <span class="email__line email__line--domain" data-reveal="email">{domain}</span>
+        <span class="email__underline" aria-hidden="true"></span>
+      </button>
+
+      <div class="contact__actions mono">
+        <a class="contact__link" href={`mailto:${site.email}`}>Write an email<Arrow /></a>
+        {site.socials.map((s) => (
+          <a class="contact__link" href={s.href} target="_blank" rel="me noopener">
+            {s.label}<Arrow /><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="contact__cash"><Cash /></div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    /* At the end of the page the label sits just below the nav pill and the
+       footer closes the screen: one full view, with nothing cut off. */
+    --under-nav: calc(var(--frame) + 16px + var(--nav-h) + 44px);
+    min-height: calc(100svh - var(--footer-h) - var(--under-nav) + var(--section-y));
+    padding-top: var(--section-y);
+    display: flex;
+    flex-direction: column;
+  }
+  .contact__inner { position: relative; flex: 1; display: flex; flex-direction: column; }
+  /* Bottom right corner, standing just above the footer. */
+  .contact__cash {
+    position: absolute;
+    right: var(--gutter);
+    bottom: clamp(14px, 2.4svh, 28px);
+    width: clamp(112px, min(36vw, 17svh), 160px);
+  }
+  @media (min-width: 768px) { .contact__cash { width: clamp(150px, min(19vw, 32svh), 290px); } }
+  .contact__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-block: clamp(32px, min(8vw, 7svh), 120px);
+  }
+  /* Sits above the middle, so the address stays close to its label. */
+  .contact__body::before, .contact__body::after { content: ''; flex: 1; }
+  .contact__body::after { flex: 2.4; }
+
+  .email {
+    position: relative;
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg);
+    text-align: left;
+    font-size: min(var(--fs-email), calc((100vw - 2 * var(--gutter)) * 0.089));
+    line-height: .9;
+  }
+  .email__line { display: block; white-space: nowrap; }
+  .email__line--domain { color: var(--signal); }
+  .email__underline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -10px;
+    height: 3px;
+    background: var(--fg);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .4s var(--ease-out);
+  }
+  .email:hover .email__underline,
+  .email:focus-visible .email__underline { transform: scaleX(1); }
+  .email:focus-visible { outline-offset: 12px; }
+
+  .contact__actions {
+    margin-top: clamp(28px, 4vw, 56px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+  }
+  .contact__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--fg-2);
+    transition: color .25s var(--ease-out);
+  }
+  .contact__link:hover { color: var(--signal-text); }
+  .contact__link :global(.arrow) { transition: transform .4s var(--ease-out); }
+  .contact__link:hover :global(.arrow) { transform: translate(3px, -3px); }
+</style>

@@ -1,0 +1,32 @@
+---
+// Spinning cartoon coin, Bitcoin or Solana (scripts/canvas/coin.ts). A click tosses it.
+interface Props { kind: 'btc' | 'sol'; label: string; class?: string }
+const { kind, label, class: className } = Astro.props;
+---
+<button class:list={['coin', className]} type="button" aria-label={label} data-coin={kind}><canvas aria-hidden="true"></canvas></button>
+
+<style>
+  .coin {
+    position: absolute;
+    display: block;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  /* Larger than the coin, so the toss has room above. */
+  .coin canvas {
+    position: absolute;
+    left: -15%;
+    bottom: -15%;
+    width: 130%;
+    height: 190%;
+    max-width: none;
+    pointer-events: none;
+  }
+  .coin:focus-visible { border-radius: 50%; }
+</style>

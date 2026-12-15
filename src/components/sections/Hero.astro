@@ -1,0 +1,167 @@
+---
+import { site } from '../../data/site';
+---
+<section id="top" class="hero" aria-labelledby="hero-name" data-hero>
+  <canvas class="hero__candles" aria-hidden="true" data-candles></canvas>
+  <canvas class="hero__ribbon" aria-hidden="true" data-ribbon></canvas>
+
+  <div class="hero__crosshair" aria-hidden="true" data-crosshair>
+    <span class="hero__cross-v"></span>
+    <span class="hero__cross-h"></span>
+    <span class="hero__readout mono" data-readout></span>
+  </div>
+
+  <div class="hero__body container-x">
+    <div class="hero__name-wrap" data-parallax>
+      <h1 id="hero-name" class="hero__name display" data-reveal="hero-name">
+        <span class="sr-only">{site.name}</span>
+        {site.nameLines.map((line) => <span class="hero__line" aria-hidden="true">{line}</span>)}
+      </h1>
+    </div>
+
+    <div class="hero__foot">
+      <p class="hero__role" data-reveal="hero-role">{site.role.map((line) => <><span>{line}</span>{" "}</>)}</p>
+    </div>
+  </div>
+
+  <button class="hero__pause" type="button" aria-label="Pause motion" data-pause>
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" class="hero__pause-icon">
+      <rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
+      <rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
+    </svg>
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" class="hero__play-icon">
+      <path d="M4 2.5v11l9-5.5z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" />
+    </svg>
+  </button>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: max(100svh, 560px);
+    padding-top: calc(var(--frame) + 16px + var(--nav-h) + 24px);
+    padding-bottom: clamp(28px, 4vw, 56px);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .hero__candles {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 58%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* 3D price ribbon (H2): full-bleed, between the candles and the name. */
+  .hero__ribbon {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    /* The near end of the ribbon dips toward the bottom of the hero:
+       fade it into the background there instead of cutting it off. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 90%);
+    mask-image: linear-gradient(to bottom, #000 52%, transparent 90%);
+  }
+
+  .hero__body { position: relative; z-index: 1; }
+
+  .hero__name-wrap {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    /* Two lines on every width. Sized so "BARGOOJAR" spans the container
+       at the plan's --fs-display, and never overflows on narrow phones.
+       Set here so the chart below can be placed in the same em units. */
+    font-size: min(var(--fs-display), calc((100vw - 2 * var(--gutter)) * 0.218), 21rem);
+  }
+  .hero__name {
+    margin: 0;
+    font-size: 1em;
+    line-height: var(--lh-display);
+    color: var(--fg);
+  }
+  .hero__line { display: block; white-space: nowrap; }
+  :global(.hero__line.is-masked) { clip-path: inset(-40% -4% 0 -4%); }
+
+  .hero__foot {
+    margin-top: clamp(20px, 2.4vw, 36px);
+  }
+  .hero__role {
+    margin: 0;
+    max-width: 40ch;
+    font-size: var(--fs-lead);
+    line-height: 1.35;
+    color: var(--fg-2);
+    text-wrap: balance;
+  }
+  .hero__role span { display: block; }
+  .hero__role span:first-child { color: var(--fg); }
+
+  /* Just the symbol, in the bottom right corner inside the frame. The button itself is a 44px target. */
+  .hero__pause {
+    position: absolute;
+    right: calc(var(--frame) + 6px);
+    bottom: calc(var(--frame) + 6px);
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--fg-2);
+    transition: color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+  }
+  .hero__pause:hover { color: var(--fg); }
+  .hero__pause:active { transform: scale(.88); }
+  .hero__play-icon { display: none; }
+  .hero:global(.is-paused) .hero__pause-icon { display: none; }
+  .hero:global(.is-paused) .hero__play-icon { display: block; }
+  :global(html[data-motion="none"]) .hero__pause { display: none; }
+
+  /* Crosshair (P4) — full tier, fine pointer only */
+  .hero__crosshair {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s var(--ease-out);
+  }
+  :global(.hero__crosshair.is-on) { opacity: 1; }
+  .hero__cross-v, .hero__cross-h, .hero__readout {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+  }
+  .hero__cross-v { width: 1px; height: 100%; background: var(--line-strong); opacity: .22; }
+  .hero__cross-h { width: 100%; height: 1px; background: var(--line-strong); opacity: .22; }
+  .hero__readout {
+    padding: 4px 8px;
+    border-radius: var(--r-xs);
+    background: var(--fg);
+    color: var(--bg);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1023.98px) {
+    .hero__candles { height: 70%; }
+  }
+  @media (max-width: 639.98px) {
+    .hero { padding-bottom: calc(var(--frame) + 58px); } /* keeps the text above the pause button */
+    .hero__candles { height: 74%; }
+  }
+</style>

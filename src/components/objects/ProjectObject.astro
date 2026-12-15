@@ -1,0 +1,51 @@
+---
+// The cartoon object beside each project (motion/projectObjects.ts brings it to life).
+// Same drawing rules as the portrait, coins and cash: ink outline, cream sticker edge, flat shading.
+import Table from './Table.astro';
+import Envelope from './Envelope.astro';
+import Ship from './Ship.astro';
+import OrderBook from './OrderBook.astro';
+import Scale from './Scale.astro';
+interface Props { slug: string }
+const { slug } = Astro.props;
+const label = {
+  boardroom: 'Planning table. Press to shuffle the notes.',
+  shagun: 'Gift envelope. Press to open it.',
+  voidrush: 'Spaceship. Press to launch it.',
+  orderbook: 'Pop-up order book. Press to match the orders.',
+  eva: 'Balance scale. Press to weigh the gain against the pain.',
+}[slug];
+---
+{label && (
+  <button class="object" type="button" aria-label={label} data-object={slug}>
+    {slug === 'boardroom' && <Table />}
+    {slug === 'shagun' && <Envelope />}
+    {slug === 'voidrush' && <Ship />}
+    {slug === 'orderbook' && <OrderBook />}
+    {slug === 'eva' && <Scale />}
+  </button>
+)}
+
+<style>
+  .object {
+    position: relative;
+    z-index: 2; /* above the row's link, so a press plays instead of opening the project */
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .object:disabled { cursor: default; }
+  .object:focus-visible { border-radius: 16px; }
+  .object :global(svg) { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+  .object :global(path), .object :global(rect) { stroke-linejoin: round; stroke-linecap: round; }
+  .object :global(.paper) { fill: #F4F0E8; stroke: #F4F0E8; stroke-width: 7.6; }
+  .object :global(.ink) { fill: #121213; stroke: #121213; stroke-width: 4.2; }
+  .object :global(.line) { fill: none; stroke: #121213; stroke-width: 1.9; }
+  /* Only seen while playing. */
+  .object :global([data-open]), .object :global([data-mini]), .object :global([data-puff]), .object :global([data-flame]) { visibility: hidden; }
+</style>

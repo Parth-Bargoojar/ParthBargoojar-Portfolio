@@ -1,0 +1,83 @@
+---
+// What each coin says when pointed at (motion/callouts.ts): an arrow shoots out from behind
+// the coin, up beside the head, and the label pops in at its tip, with the coin's
+// live price above it (motion/livePrice.ts). Drawn like the coins and
+// the portrait: colour, then an ink outline, then a cream sticker edge.
+// One unit is 1% of the portrait's width, from its top left corner.
+interface Props { calls: { coin: 'btc' | 'sol'; text: string }[] }
+const { calls } = Astro.props;
+
+const place = {
+  btc: { path: 'M7.5 34 C0.5 22 2.5 10.5 13.5 4.2', x: 25.5, y: -3.4, tilt: -3 },
+  sol: { path: 'M92.5 40.5 C100 27 98.5 12.5 87 4.2', x: 82, y: -3.4, tilt: 3 },
+};
+const layers = ['paper', 'ink', 'fill'];
+---
+<svg class="calls" viewBox="0 0 100 126" aria-hidden="true">
+  {calls.map(({ coin, text }) => {
+    const p = place[coin];
+    return (
+      <g class:list={['call', `call--${coin}`]} data-callout={coin}>
+        {layers.map((l) => (
+          <g class={l}>
+            <path class="call__shaft" d={p.path} data-shaft />
+            <path class="call__head" d="M0 0 L-8.4 -5.4 L-6.6 0 L-8.4 5.4 Z" data-head />
+          </g>
+        ))}
+        <g transform={`translate(${p.x} ${p.y}) rotate(${p.tilt})`}>
+          <g data-label>
+            {layers.map((l) => <text class={`call__text display ${l}`} text-anchor="middle">{text}</text>)}
+          </g>
+          <g data-price>
+            {layers.map((l) => (
+              <g class={l}>
+                <text class={`call__text call__text--price display ${l}`} text-anchor="end" data-amount />
+                <path class="call__mark" d="M0 -1.9 L2.1 1.7 L-2.1 1.7 Z" data-mark />
+                <text class={`call__text call__text--price call__text--change display ${l}`} data-change />
+              </g>
+            ))}
+          </g>
+        </g>
+      </g>
+    );
+  })}
+</svg>
+
+<style>
+  .calls {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+    --ink: #121213;
+    --paper: #F4F0E8;
+  }
+  .call { visibility: hidden; }
+  .call--btc { --arrow: #F7931A; --text: #FFB640; }
+  .call--sol { --arrow: #8A3FF0; --text: #2BF5A3; }
+
+  .call path, .call text { stroke-linejoin: round; stroke-linecap: round; }
+  .call__shaft { fill: none; }
+  .paper { --c: var(--paper); --grow: 3.4; }
+  .ink { --c: var(--ink); --grow: 1.8; }
+  .fill { --c: var(--arrow); --grow: 0; }
+  .call__shaft { stroke: var(--c); stroke-width: calc((2.9 + var(--grow)) * 1px); }
+  .call__head { fill: var(--c); stroke: var(--c); stroke-width: calc((1 + var(--grow)) * 1px); }
+
+  .call__text { font-size: 8.4px; letter-spacing: .015em; word-spacing: .14em; }
+  .call__text.paper { fill: var(--paper); stroke: var(--paper); stroke-width: 3.4px; }
+  .call__text.ink { fill: var(--ink); stroke: var(--ink); stroke-width: 1.9px; }
+  .call__text.fill { fill: var(--text); }
+
+  .call__text--price { font-size: 7.6px; letter-spacing: .035em; font-variant-numeric: tabular-nums; }
+  .call__text--price.fill { fill: var(--paper); }
+  .call__text--price.paper { stroke-width: 2.7px; }
+  .call__text--price.ink { stroke-width: 1.5px; }
+  .call__mark { fill: var(--c); stroke: var(--c); stroke-width: calc((.5 + var(--grow) * .8) * 1px); }
+  [data-price] { --move: #43C463; }
+  [data-price][data-dir='down'] { --move: #FF5A40; }
+  [data-price] .fill { --c: var(--move); }
+  .call__text--change.fill { fill: var(--move); }
+</style>

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Page not found · Parth Bargoojar" noindex>
+  <section class="nf" aria-labelledby="nf-title">
+    <canvas class="nf__candles" aria-hidden="true" data-candles data-static></canvas>
+    <div class="container-x nf__inner">
+      <p class="mono nf__label">Error · Page not found</p>
+      <h1 id="nf-title" class="display nf__title">404</h1>
+      <a class="nf__home mono" href="/">Back to home <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: clamp(40px, 6vw, 96px);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .nf__candles { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46%; z-index: -1; }
+  .nf__label { margin: 0 0 12px; color: var(--signal-text); }
+  .nf__title { margin: 0; font-size: var(--fs-display); }
+  .nf__home {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 24px;
+    padding: 0 20px;
+    border-radius: var(--r-pill);
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .nf__home:hover { background: var(--signal); color: var(--on-signal); }
+</style>

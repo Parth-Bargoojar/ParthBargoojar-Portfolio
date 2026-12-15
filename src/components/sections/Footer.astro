@@ -1,0 +1,47 @@
+---
+import { site } from '../../data/site';
+---
+<footer class="footer container-x mono">
+  <p>© {site.year} {site.name}</p>
+  <p class="footer__place">Based in {site.location}</p>
+  <button class="footer__btn" type="button" aria-pressed="true" data-motion-switch>
+    Motion: <span data-motion-state>On</span>
+  </button>
+  <button class="footer__btn" type="button" aria-pressed="false" data-sound-toggle>
+    Sound: <span data-sound-state>Off</span>
+  </button>
+  <a class="footer__btn" href="/#top" data-to-top>Back to top <span aria-hidden="true">↑</span></a>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px; /* spread out by space-between */
+    padding-block: 20px calc(var(--frame) + 20px);
+    border-top: var(--hair) solid var(--line);
+    color: var(--fg-3);
+  }
+  .footer p { margin: 0; }
+  .footer__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg-2);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    transition: color .25s var(--ease-out);
+  }
+  .footer__btn:hover { color: var(--signal-text); }
+  @media (max-width: 639.98px) {
+    .footer { justify-content: flex-start; column-gap: 24px; }
+    .footer__place { width: 100%; order: -1; }
+  }
+</style>

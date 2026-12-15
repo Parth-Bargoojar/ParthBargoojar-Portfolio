@@ -1,0 +1,17 @@
+---
+// Decorative coded preview of VoidRush: flying down a tunnel of rings.
+const rings = Array.from({ length: 6 }, (_, i) => i);
+---
+<div class="mock mock--voidrush" data-mock="voidrush">
+  <svg viewBox="0 0 360 240" width="360" height="240">
+    <g transform="translate(180 120)">
+      {rings.map(() => (
+        <g data-ring>
+          <rect x="-120" y="-80" width="240" height="160" rx="28" class="ring" />
+        </g>
+      ))}
+      <path d="M-9 0h18M0 -9v18" class="reticle" />
+    </g>
+  </svg>
+  <span class="mock__tag mono">VoidRush</span>
+</div>

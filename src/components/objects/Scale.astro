@@ -1,0 +1,105 @@
+---
+// EVA: a balance that weighs the gain (+) of a decision against its pain (−).
+// Seen from the front and slightly above, so a level beam looks level. The beam and pans are placed
+// by one angle (`data-rest` here, then motion/projectObjects.ts), which keeps the pans hanging straight.
+const PIVOT = -33, ARM = 41, DROP = 37, REST = 7;
+const r = (n: number) => Math.round(n * 100) / 100;
+
+// The blocks are real boxes, turned a little.
+const YAW = -0.3, PITCH = 0.42;
+const c = Math.cos(YAW), s = Math.sin(YAW), sp = Math.sin(PITCH), cp = Math.cos(PITCH);
+type V = [number, number, number];
+const at = ([x, y, z]: V) => [x * c + z * s, DROP + 1.5 + (-x * s + z * c) * sp - y * cp];
+const poly = (pts: V[]) => `M${pts.map((p) => at(p).map(r).join(' ')).join('L')}Z`;
+const W = 9.2, H = 19;
+const cube = {
+  front: poly([[-W, 0, W], [W, 0, W], [W, H, W], [-W, H, W]]),
+  side: poly([[W, 0, W], [W, 0, -W], [W, H, -W], [W, H, W]]),
+  top: poly([[-W, H, W], [W, H, W], [W, H, -W], [-W, H, -W]]),
+};
+const cubeAll = cube.front + cube.side + cube.top;
+const [fx, fy] = at([0, H / 2, W]);
+const onFront = `matrix(${[c, -s * sp, 0, cp, fx, fy].map((n) => Math.round(n * 1e4) / 1e4).join(' ')})`;
+
+const angle = (REST * Math.PI) / 180;
+const sides = [
+  { dir: -1, sign: 'M-4.6 0H4.6', skin: ['#E0623F', '#B8452A', '#F58D6C'] },           // pain
+  { dir: 1, sign: 'M-4.6 0H4.6M0 -4.6V4.6', skin: ['#3FD3BE', '#1E9F8E', '#8CF5E6'] }, // gain
+].map((p) => ({ ...p, hang: `translate(${r(p.dir * ARM * Math.cos(angle))} ${r(PIVOT + p.dir * ARM * Math.sin(angle))})` }));
+const tilt = `translate(0 ${PIVOT}) rotate(${REST})`;
+
+const strings = `M-14.5 ${DROP}L0 0L14.5 ${DROP}`;
+const rim = `M-16 ${DROP}A16 4.6 0 0 1 16 ${DROP}A16 4.6 0 0 1 -16 ${DROP}Z`;
+const bowl = `M-16 ${DROP}C-14 ${DROP + 12} 14 ${DROP + 12} 16 ${DROP}A16 4.6 0 0 1 -16 ${DROP}Z`;
+const bowlShade = `M-16 ${DROP}C-14 ${DROP + 12} 4 ${DROP + 10} 7 ${DROP + 8}C-3 ${DROP + 8} -9 ${DROP + 7} -9 ${DROP + 3.8}A16 4.6 0 0 1 -16 ${DROP}Z`;
+const beam = 'M-41 -2.2C-26 -2.2 -14 -5 0 -5S26 -2.2 41 -2.2V2.2C26 2.2 14 3.4 0 3.4S-26 2.2 -41 2.2Z';
+const knobs = [-41, 41].map((x) => `M${x - 3.6} 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z`).join('');
+const post = `M-3 ${PIVOT}H3L4.6 33H-4.6Z`;
+const foot = 'M-21 33A21 6.4 0 0 1 21 33V38.5A21 6.4 0 0 1 -21 38.5Z';
+const footTop = 'M-21 33A21 6.4 0 0 1 21 33A21 6.4 0 0 1 -21 33Z';
+const collar = 'M-8 33.5A8 2.8 0 0 0 8 33.5V30A8 2.8 0 0 0 -8 30Z';
+---
+<svg viewBox="-64 -50 128 96" aria-hidden="true" data-pivot={PIVOT} data-arm={ARM} data-rest={REST}>
+  <g data-body>
+    {/* Cream sticker edge of every part, under all the drawing. */}
+    <path class="paper" d={post + foot} />
+    <circle class="paper" cx="0" cy={PIVOT} r="5.6" />
+    <g data-beam transform={tilt}><path class="paper" d={beam + knobs} /></g>
+    {sides.map((p, i) => (
+      <g data-pan={i} transform={p.hang}>
+        <path class="string-paper" d={strings} /><path class="paper" d={rim + bowl} />
+        <g data-load={i}><path class="paper" d={cubeAll} /></g>
+      </g>
+    ))}
+
+    <path class="ink" d={foot + post} />
+    <path d={foot} fill="#8A4B22" /><path d={footTop} fill="#C98548" /><path class="line" d={foot + footTop} />
+    <path d={post} fill="#FFB640" /><path d={`M-3 ${PIVOT}H-.6L-1 33H-4.6Z`} fill="#E8930F" /><path class="line" d={post} />
+    <path d={collar} fill="#FFD07A" /><path class="line" d={collar} />
+
+    {sides.map((p, i) => (
+      <g data-pan={i} transform={p.hang}>
+        <path class="string-ink" d={strings} /><path class="string" d={strings} />
+        <path class="ink" d={rim + bowl} />
+        <path d={rim} fill="#B96A08" /><path class="line" d={rim} />
+        <g data-load={i}>
+          <path class="ink" d={cubeAll} />
+          <path d={cube.front} fill={p.skin[0]} /><path d={cube.side} fill={p.skin[1]} /><path d={cube.top} fill={p.skin[2]} />
+          <path class="line" d={cubeAll} />
+          <path class="sign" d={p.sign} transform={onFront} />
+        </g>
+        <path d={bowl} fill="#FFB640" /><path d={bowlShade} fill="#E8930F" /><path class="line" d={bowl} />
+      </g>
+    ))}
+
+    <g data-beam transform={tilt}>
+      <path class="ink" d={beam + knobs} />
+      <path d={beam} fill="#FFB640" /><path d="M-41 .4C-26 .4 -14 1 0 1S26 .4 41 .4V2.2C26 2.2 14 3.4 0 3.4S-26 2.2 -41 2.2Z" fill="#E8930F" />
+      <path class="line" d={beam} /><path d={knobs} fill="#FFD07A" /><path class="line" d={knobs} />
+    </g>
+    <circle class="ink" cx="0" cy={PIVOT} r="5.6" />
+    <circle cx="0" cy={PIVOT} r="5.6" fill="#E0623F" />
+    <path d={`M-3 ${PIVOT - 1}A3.4 3.4 0 0 1 .6 ${PIVOT - 3.4}`} fill="none" stroke="#FFD9CC" stroke-width="1.5" />
+
+    {/* The verdict: little signs that pop off the heavier side. */}
+    {sides.map((p, i) => (
+      <g data-pan={i} transform={p.hang}>
+        {[-9, 1, 10].map((x) => (
+          <g transform={`translate(${x} ${DROP - 18})`}>
+            <g data-mini={i}>
+              <circle r="4.6" fill={p.skin[0]} stroke="#121213" stroke-width="1.8" />
+              <path d={p.sign} transform="scale(.5)" fill="none" stroke="#F4F0E8" stroke-width="3.4" />
+            </g>
+          </g>
+        ))}
+      </g>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .string-paper { fill: none; stroke: #F4F0E8; stroke-width: 8; }
+  .string-ink { fill: none; stroke: #121213; stroke-width: 4.6; }
+  .string { fill: none; stroke: #FFD07A; stroke-width: 1.5; }
+  .sign { fill: none; stroke: #F4F0E8; stroke-width: 3.4; }
+</style>

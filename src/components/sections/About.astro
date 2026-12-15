@@ -1,0 +1,58 @@
+---
+import { site } from '../../data/site';
+import SectionLabel from '../chrome/SectionLabel.astro';
+import Avatar from './Avatar.astro';
+import Coin from '../chrome/Coin.astro';
+import CoinCallouts from './CoinCallouts.astro';
+
+const calls = [
+  { coin: 'btc', name: 'Bitcoin', text: 'BTC to 1 million' },
+  { coin: 'sol', name: 'Solana', text: 'ATH soon' },
+] as const;
+---
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="container-x">
+    <SectionLabel index="02" label="About" id="about-title" />
+    <div class="about__grid">
+      <p class="about__text" data-highlight>{site.about}</p>
+      <div class="about__avatar">
+        <Avatar />
+        <CoinCallouts calls={[...calls]} />
+        {calls.map((c) => <Coin kind={c.coin} label={`${c.name}: ${c.text}`} class={`about__${c.coin}`} />)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-block: var(--section-y);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .about__grid {
+    display: grid;
+    gap: clamp(76px, 24vw, 124px); /* room for the coin labels when stacked */
+    margin-top: clamp(32px, min(5vw, 7svh), 80px);
+  }
+  .about__avatar { position: relative; width: min(100%, 380px); margin-inline: auto; }
+  /* One on each top corner of the panel, either side of the head. */
+  .about__avatar :global(.about__btc) { width: 23%; left: -4%; top: 18%; }
+  .about__avatar :global(.about__sol) { width: 23%; right: -4%; top: 23%; }
+  .about__text {
+    margin: 0;
+    max-width: 24ch;
+    font-size: clamp(2rem, 1.2rem + 3.4vw, 4.5rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--fg);
+    text-wrap: pretty;
+  }
+  @media (min-width: 900px) {
+    .about__grid { grid-template-columns: minmax(0, 1fr) clamp(280px, min(33vw, (100svh - 300px) * .79), 480px); align-items: center; }
+    .about__avatar { width: 100%; }
+    .about__text { max-width: none; font-size: clamp(2rem, 0.9rem + 2.3vw, 3.5rem); line-height: 1.12; }
+  }
+</style>

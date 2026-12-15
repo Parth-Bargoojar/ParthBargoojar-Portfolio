@@ -1,0 +1,23 @@
+---
+// Decorative coded preview of Shagun: a budget bar and expense categories.
+const cats = [
+  { label: 'Venue', w: 0.62 },
+  { label: 'Food', w: 0.52 },
+  { label: 'Decor', w: 0.4 },
+];
+---
+<div class="mock mock--shagun" data-mock="shagun">
+  <div class="sh">
+    <p class="sh__title mono">Budget</p>
+    <div class="sh__track"><span class="sh__fill" data-shagun-fill></span></div>
+    <ul class="sh__cats">
+      {cats.map((c) => (
+        <li>
+          <span class="mono">{c.label}</span>
+          <span class="sh__bar"><span class="sh__bar-fill" style={`--w:${c.w}`} data-shagun-cat></span></span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <span class="mock__tag mono">Shagun</span>
+</div>
