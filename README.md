@@ -17,7 +17,7 @@ npm run check     # type-check
 
 ## Deploy (Vercel)
 
-Import the `portfolio` folder as a project. Framework preset: **Astro**, build command `npm run build`, output `dist`. If the final domain is not `parthbr.vercel.app`, change `site` in `astro.config.mjs`, `url` in `src/data/site.ts` and the sitemap line in `public/robots.txt`.
+Import the `portfolio` folder as a project. Framework preset: **Astro**, build command `npm run build`, output `dist`. If the final domain is not `parthbargoojar.vercel.app`, change `site` in `astro.config.mjs`, `url` in `src/data/site.ts` and the sitemap line in `public/robots.txt`.
 
 ## Where things are
 

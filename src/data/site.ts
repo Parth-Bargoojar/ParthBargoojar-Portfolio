@@ -11,7 +11,7 @@ export type Project = {
 };
 
 export const site = {
-  url: 'https://parthbr.vercel.app',
+  url: 'https://parthbargoojar.vercel.app',
   name: 'Parth Bargoojar',
   nameLines: ['Parth', 'Bargoojar'],
   role: ['Building what I wish existed.', 'Focused on finance, fintech and Web3.'],

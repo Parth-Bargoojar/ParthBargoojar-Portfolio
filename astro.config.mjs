@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://parthbr.vercel.app',
+  site: 'https://parthbargoojar.vercel.app',
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
