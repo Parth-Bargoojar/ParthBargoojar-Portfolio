@@ -6,12 +6,16 @@ import Envelope from './Envelope.astro';
 import Ship from './Ship.astro';
 import OrderBook from './OrderBook.astro';
 import Scale from './Scale.astro';
+import Phone from './Phone.astro';
+import Boat from './Boat.astro';
 interface Props { slug: string }
 const { slug } = Astro.props;
 const label = {
   boardroom: 'Planning table. Press to shuffle the notes.',
   shagun: 'Gift envelope. Press to open it.',
-  voidrush: 'Spaceship. Press to launch it.',
+  crowdfade: 'Sailing boat and swimmers. Press to send in the tide.',
+  turbinerush: 'Spaceship. Press to launch it.',
+  direct: 'Phone with messages. Press to throw out the feed.',
   orderbook: 'Pop-up order book. Press to match the orders.',
   eva: 'Balance scale. Press to weigh the gain against the pain.',
 }[slug];
@@ -20,7 +24,9 @@ const label = {
   <button class="object" type="button" aria-label={label} data-object={slug}>
     {slug === 'boardroom' && <Table />}
     {slug === 'shagun' && <Envelope />}
-    {slug === 'voidrush' && <Ship />}
+    {slug === 'turbinerush' && <Ship />}
+    {slug === 'direct' && <Phone />}
+    {slug === 'crowdfade' && <Boat />}
     {slug === 'orderbook' && <OrderBook />}
     {slug === 'eva' && <Scale />}
   </button>

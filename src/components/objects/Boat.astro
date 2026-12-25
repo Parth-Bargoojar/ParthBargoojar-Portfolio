@@ -1,0 +1,96 @@
+---
+// Crowd Fade: the picture from its strategy document. The tide is Bitcoin's trend, the swimmers are
+// the crowd fighting it, and the boat goes with the tide.
+const r = (n: number) => Math.round(n * 100) / 100;
+
+// Two layers of water. The boat and the swimmers sit between them.
+const EDGE = 58;
+const sea = (level: number, phase: number) => {
+  const top = Array.from({ length: 49 }, (_, i) => {
+    const x = -EDGE + (i * 2 * EDGE) / 48;
+    return `${r(x)} ${r(level + 2.5 * Math.sin(x / 6.2 + phase))}`;
+  });
+  return { crest: `M${top.join('L')}`, body: `M${top.join('L')}L${EDGE - 1} 35Q${EDGE - 3} 43 ${EDGE - 12} 43H${12 - EDGE}Q${3 - EDGE} 43 ${1 - EDGE} 35Z` };
+};
+const back = sea(17, 0.6), front = sea(25.5, 3.2);
+
+const HULL = 'M-29 7L34 4C31 17 23 29 13 29H-16C-24 29 -29 18 -29 7Z';
+const MAST = 'M-3.4 -40H.4V9H-3.4Z';
+const SAIL = 'M3.4 -39C19 -32 28 -17 27 -3L3.4 0Z';
+const JIB = 'M-6.4 -33C-8 -20 -14 -8 -24 -1L-6.4 0Z';
+const FLAG = 'M-1.5 -47L-14 -44.5L-1.5 -40Z';
+const BOAT = HULL + MAST + SAIL + JIB + FLAG;
+const BITCOIN = 'M-3.4 -5.6V5.6M-5 -5.6H1.4A2.8 2.8 0 0 1 1.4 0H-3.4M1.4 0H1.9A2.8 2.8 0 0 1 1.9 5.6H-5M-1.6 -8V-5.6M1.3 -8V-5.6M-1.6 5.6V8M1.3 5.6V8';
+
+const HEAD = 'M-6 0A6 6 0 0 1 6 0A6 6 0 0 1 -6 0Z';
+const CAP = 'M-6 -.6A6 6 0 0 1 6 -.6Q0 -2.8 -6 -.6Z';
+const TORSO = 'M-5 5Q0 2.6 5 5V16Q0 19.5 -5 16Z';
+const ARM = 'M-4 8L-12 .5';
+const swimmers = [
+  { at: '23.5 16', skin: '#F2B98A', cap: '#E0301F', suit: '#C92216' },
+  { at: '37 12.5', skin: '#A86B42', cap: '#8A3FF0', suit: '#6A2AC4' },
+  { at: '50 16.5', skin: '#E09A66', cap: '#FF7A1A', suit: '#C9560A' },
+];
+const UP = 'M0 -6L6 1H2.6V6H-2.6V1H-6Z';
+---
+<svg viewBox="-64 -50 128 96" aria-hidden="true">
+  {/* Cream sticker edge of every part, under all the drawing. */}
+  <g transform="translate(-18 0)"><g data-boat><path class="paper" d={BOAT} /></g></g>
+  {swimmers.map((s, i) => (
+    <g transform={`translate(${s.at})`}>
+      <g data-swimmer={i}><path class="paper" d={HEAD + TORSO} /><g data-arm><path class="arm-paper" d={ARM} /></g></g>
+    </g>
+  ))}
+  <g data-sea><path class="paper" d={back.body} /></g>
+
+  <g data-sea>
+    <path class="ink" d={back.body} />
+    <path d={back.body} fill="#2374B5" /><path class="line" d={back.crest} />
+  </g>
+
+  <g transform="translate(-18 0)">
+    <g data-boat>
+      <path class="ink" d={BOAT} />
+      <path d={FLAG} fill="#2BD67B" /><path class="line" d={FLAG} />
+      <path d={MAST} fill="#C98548" /><path class="line" d={MAST} />
+      <path d={JIB} fill="#F4F0E8" /><path d="M-14.5 -11C-17 -7 -20 -3.6 -24 -1L-6.4 0V-6Z" fill="#CFC6B6" /><path class="line" d={JIB} />
+      <path d={SAIL} fill="#FFB640" /><path d="M26 -13C26.8 -9.8 27.2 -6.4 27 -3L3.4 0V-6.4C12 -6.4 20 -8 26 -13Z" fill="#E8930F" /><path class="line" d={SAIL} />
+      <path d={BITCOIN} transform="translate(13 -15.5) rotate(8)" fill="none" stroke="#121213" stroke-width="2.4" />
+      <path d={HULL} fill="#E0301F" />
+      <path d="M-28.6 12C-10 16 14 15 31.6 11C28 21 21 29 13 29H-16C-23 29 -27.6 21 -28.6 12Z" fill="#A81C10" />
+      <path d="M-26 8.6L31 6" fill="none" stroke="#FFD9CC" stroke-width="2" />
+      <path class="line" d={HULL} />
+    </g>
+  </g>
+
+  {swimmers.map((s, i) => (
+    <g transform={`translate(${s.at})`}>
+      <g data-swimmer={i}>
+        <path class="ink" d={HEAD + TORSO} />
+        <path d={TORSO} fill={s.suit} /><path class="line" d={TORSO} />
+        <path d={HEAD} fill={s.skin} /><path d={CAP} fill={s.cap} /><path class="line" d={HEAD + CAP} />
+        <circle cx="-3" cy="1.3" r="1.05" fill="#121213" />
+        <g data-arm><path class="arm-ink" d={ARM} /><path d={ARM} fill="none" stroke={s.skin} stroke-width="3.2" /></g>
+      </g>
+    </g>
+  ))}
+
+  <g data-sea>
+    <path d={front.body} fill="#59C8F5" />
+    <path d={front.crest} transform="translate(0 4.6)" fill="none" stroke="#D3F3FF" stroke-width="1.8" stroke-dasharray="11 8" />
+    <path d={`M${1 - EDGE} 35Q${3 - EDGE} 43 ${12 - EDGE} 43H${EDGE - 12}Q${EDGE - 3} 43 ${EDGE - 1} 35Q0 40.5 ${1 - EDGE} 35Z`} fill="#2E93C9" />
+    <path class="line" d={front.body} />
+  </g>
+
+  {/* The trade works out: green arrows off the sail. */}
+  {[-10, 2, 14].map((x) => (
+    <g transform={`translate(${x} -22)`}>
+      <g data-mini><path d={UP} fill="#2BD67B" stroke="#121213" stroke-width="1.9" /></g>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .arm-paper { fill: none; stroke: #F4F0E8; stroke-width: 11; }
+  .arm-ink { fill: none; stroke: #121213; stroke-width: 6.8; }
+</style>

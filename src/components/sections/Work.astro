@@ -16,7 +16,7 @@ import ProjectObject from '../objects/ProjectObject.astro';
           <h3 class="row__name display">
             <a class="row__link" href={p.primary.href} target="_blank" rel="noopener" data-row-link>
               <span class="row__name-rise" data-row-name><span class="row__name-inner">{p.name}</span></span>
-              <span class="sr-only">, {p.primary.label.toLowerCase()} site (opens in a new tab)</span>
+              <span class="sr-only">, {p.primary.label === 'Live' ? 'live site' : p.primary.label} (opens in a new tab)</span>
             </a>
           </h3>
           <div class="row__object"><ProjectObject slug={p.slug} /></div>
@@ -66,7 +66,7 @@ import ProjectObject from '../objects/ProjectObject.astro';
     .row {
       grid-template-columns: 3rem minmax(0, 5.4fr) var(--object) minmax(0, 3.6fr);
       grid-template-areas: 'index name object meta' 'index name object links';
-      padding-block: clamp(7px, 4svh - 22px, 36px); /* five rows fit one screen */
+      padding-block: clamp(7px, 4svh - 22px, 36px); /* follows the screen height, so short screens still show most of the list */
       align-items: center;
       column-gap: var(--grid-gap);
     }
@@ -82,7 +82,7 @@ import ProjectObject from '../objects/ProjectObject.astro';
     .row__meta { align-self: center; }
   }
   @media (min-width: 1500px) {
-    .row { --object: clamp(112px, min(12vw, 18svh), 184px); grid-template-columns: 3rem minmax(0, 5.4fr) var(--object) minmax(0, 3fr) minmax(0, 1.6fr); }
+    .row { --object: clamp(112px, min(12vw, 18svh), 184px); grid-template-columns: 3rem minmax(0, 5.8fr) var(--object) minmax(0, 3fr) minmax(0, 1.6fr); }
   }
   .row__index { grid-area: index; }
   .row__name { grid-area: name; }

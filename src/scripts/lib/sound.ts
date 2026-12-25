@@ -141,6 +141,22 @@ export const sounds = {
     for (let i = 0; i < 4; i++) clink({ ...a, t: a.t + 0.42 + i * 0.11 }, 1 + i * 0.09, 0.45);
     thump({ ...a, t: a.t + 2.46 }, 0.5);
   },
+  /** Crowd Fade: strokes against the tide, the swell, three rising notes, then the swimmers landing. */
+  tide: (a: At) => {
+    const at = (dt: number) => ({ ...a, t: a.t + dt });
+    for (let i = 0; i < 4; i++) rustle(at(0.04 + i * 0.16), 1100 + (i % 2) * 400, 0.2, 0.09);
+    rustle(at(0.72), 480, 0.6, 0.7); rustle(at(0.8), 1500, 0.3, 0.55);
+    [523, 659, 784].forEach((f, i) => { tone(at(1.16 + i * 0.1), f, 0.2, 0.34); tone(at(1.16 + i * 0.1), f * 2, 0.06, 0.18); });
+    for (let i = 0; i < 3; i++) { tone(at(1.82 + i * 0.09), 420 + i * 60, 0.22, 0.1, 150); rustle(at(1.82 + i * 0.09), 1300, 0.28, 0.08); }
+  },
+  /** Direct: three swipes through the feed, a rattle, the throw, then two messages popping in. */
+  unfeed: (a: At) => {
+    const at = (dt: number) => ({ ...a, t: a.t + dt });
+    [0.16, 0.48, 0.78].forEach((t, i) => rustle(at(t), 1300 + i * 500, 0.3, 0.14));
+    for (let i = 0; i < 6; i++) rustle(at(1.1 + i * 0.05), 700, 0.24, 0.02);
+    thump(at(1.44), 0.8); tone(at(1.44), 320, 0.2, 0.4, 900);
+    [587, 880].forEach((f, i) => { tone(at(1.78 + i * 0.16), f * 0.7, 0.26, 0.09, f); tone(at(1.84 + i * 0.16), f, 0.16, 0.22); });
+  },
   gain: (a: At) => weigh(a, true),
   pain: (a: At) => weigh(a, false),
   /** Orders matching: a click and a note for each trade, climbing like the price, then paper. */

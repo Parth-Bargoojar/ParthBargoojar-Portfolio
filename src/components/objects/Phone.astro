@@ -1,0 +1,91 @@
+---
+// Direct: a phone with only the messages left on it. The feed ([data-strip]) scrolls in behind the
+// glass while playing, and [data-kicked] is the one reel that gets thrown out.
+const r = (n: number) => Math.round(n * 100) / 100;
+const round = (x: number, y: number, w: number, h: number, c: number) =>
+  `M${r(x + c)} ${r(y)}h${w - 2 * c}a${c} ${c} 0 0 1 ${c} ${c}v${h - 2 * c}a${c} ${c} 0 0 1 -${c} ${c}h-${w - 2 * c}a${c} ${c} 0 0 1 -${c} -${c}v-${h - 2 * c}a${c} ${c} 0 0 1 ${c} -${c}Z`;
+
+const FRONT = round(-24, -43, 44, 82, 9);
+// The side of the phone: the front, pushed back along one direction.
+const SOLID = [0, 0.25, 0.5, 0.75, 1].map((k) => round(-24 + 5.5 * k, -43 + 3 * k, 44, 82, 9)).join('');
+const SCREEN = { x: -20, y: -38, w: 36, h: 72 };
+const GLASS = round(SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h, 5.5);
+
+const chat = [
+  { x: -16, y: -26, w: 17, fill: '#6B4A5A' },
+  { x: -7, y: -14, w: 19, fill: '#FF6B9A' },
+  { x: -16, y: -2, w: 22, fill: '#6B4A5A' },
+  { x: -3, y: 10, w: 15, fill: '#FF6B9A' },
+];
+const HEART = 'M0 5.8C-8.4 .2 -7 -6.2 -3 -6.2C-1.2 -6.2 0 -4.8 0 -3.6C0 -4.8 1.2 -6.2 3 -6.2C7 -6.2 8.4 .2 0 5.8Z';
+// `tail` is where the bubble grows from.
+const bubbles = [
+  {
+    tail: '-23 4', fill: '#59C8F5', shade: '#2E93C9',
+    d: 'M-54 -28H-30A8 8 0 0 1 -22 -20V-12A8 8 0 0 1 -27 -4.6L-23 4L-37 -4H-54A8 8 0 0 1 -62 -12V-20A8 8 0 0 1 -54 -28Z',
+    low: 'M-62 -14V-12A8 8 0 0 0 -54 -4H-37L-23 4L-27 -4.6A8 8 0 0 0 -22 -12V-14C-23 -10 -26 -8.5 -31 -8.5H-53C-58 -8.5 -61 -10 -62 -14Z',
+  },
+  {
+    tail: '23 34', fill: '#FFB640', shade: '#E8930F',
+    d: 'M30 2H54A8 8 0 0 1 62 10V18A8 8 0 0 1 54 26H37L23 34L27 25.4A8 8 0 0 1 22 18V10A8 8 0 0 1 30 2Z',
+    low: 'M22 16V18A8 8 0 0 0 27 25.4L23 34L37 26H54A8 8 0 0 0 62 18V16C61 20 58 21.5 53 21.5H32C27 21.5 23 20 22 16Z',
+  },
+];
+const reels = ['#8A3FF0', '#1E9F8E', '#FF5A40'];
+const PLAY = 'M-4.4 -6.4L6.6 0L-4.4 6.4Z';
+const CARD = round(-13, -19, 26, 38, 4);
+---
+<svg viewBox="-64 -50 128 96" aria-hidden="true" data-page={SCREEN.h}>
+  <defs><clipPath id="direct-glass"><path d={GLASS} /></clipPath></defs>
+  <g transform="rotate(-7)">
+    <g data-body>
+      {/* Cream sticker edge of every part, under all the drawing. */}
+      <path class="paper" d={SOLID} />
+      {bubbles.map((b, i) => <g data-bubble={i} data-origin={b.tail}><path class="paper" d={b.d} /></g>)}
+
+      <path class="ink" d={SOLID} />
+      <path d={SOLID} fill="#8F1746" />
+      <path d={FRONT} fill="#D92B6E" />
+      <path d="M-20.5 -30V-34C-20.5 -37.5 -18.5 -39.5 -15 -39.5" fill="none" stroke="#FFA9C6" stroke-width="1.8" />
+      <path class="line" d={FRONT} />
+      <path d={GLASS} fill="#2A1720" />
+      <g clip-path="url(#direct-glass)">
+        {chat.map((m) => <g data-line><path d={round(m.x, m.y, m.w, 8, 3.6)} fill={m.fill} /></g>)}
+        <path d={round(-16, 23.5, 28, 6, 3)} fill="#4A2F3C" />
+        <g data-open data-strip>
+          {reels.map((fill, i) => (
+            <g transform={`translate(-2 ${SCREEN.y + SCREEN.h / 2 + i * SCREEN.h})`}>
+              <path d={`M-18 -36H18V36H-18Z`} fill={fill} />
+              <path d="M-13 24H4M-13 29H-2" stroke="#F4F0E8" stroke-width="2.2" fill="none" />
+              <path d={PLAY} transform="scale(1.35)" fill="#F4F0E8" stroke="#121213" stroke-width="1.5" />
+            </g>
+          ))}
+        </g>
+      </g>
+      <path class="line" d={GLASS} />
+      <path d="M-6 -34.2H2" stroke="#121213" stroke-width="2.6" fill="none" />
+
+      {bubbles.map((b, i) => (
+        <g data-bubble={i} data-origin={b.tail}>
+          <path class="ink" d={b.d} />
+          <path d={b.d} fill={b.fill} /><path d={b.low} fill={b.shade} />
+          <path class="line" d={b.d} />
+          {i === 0
+            ? [-51, -42, -33].map((x) => <circle data-dot cx={x} cy="-17" r="2.9" fill="#F4F0E8" stroke="#121213" stroke-width="1.6" />)
+            : <path d={HEART} transform="translate(42 12.6) scale(1.15)" fill="#E0301F" stroke="#121213" stroke-width="1.6" />}
+        </g>
+      ))}
+    </g>
+
+    <g data-mini data-kicked>
+      <path class="paper" d={CARD} /><path class="ink" d={CARD} />
+      <path d={CARD} fill={reels[reels.length - 1]} /><path class="line" d={CARD} />
+      <path d={PLAY} fill="#F4F0E8" stroke="#121213" stroke-width="1.8" />
+    </g>
+    {[0, 1, 2].map(() => (
+      <g transform="translate(42 2)">
+        <g data-mini data-heart><path d={HEART} transform="scale(.95)" fill="#FF4B33" stroke="#121213" stroke-width="2" /></g>
+      </g>
+    ))}
+  </g>
+</svg>

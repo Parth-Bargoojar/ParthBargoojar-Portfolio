@@ -2,7 +2,7 @@
 
 export type ProjectLink = { label: string; href: string };
 export type Project = {
-  slug: 'boardroom' | 'shagun' | 'voidrush' | 'orderbook' | 'eva';
+  slug: 'crowdfade' | 'orderbook' | 'eva' | 'shagun' | 'turbinerush' | 'direct' | 'boardroom';
   name: string;
   line: string;
   tech: string[];
@@ -17,7 +17,7 @@ export const site = {
   role: ['Building what I wish existed.', 'Focused on finance, fintech and Web3.'],
   title: 'Parth Bargoojar: finance, fintech and Web3',
   description:
-    'Parth Bargoojar is a commerce student in India focused on finance, fintech and Web3, and the builder of Order Book, EVA, BoardRoom, Shagun and VoidRush.',
+    'Commerce student in India focused on finance, fintech and Web3. Builder of Crowd Fade, Order Book, EVA, Shagun, TurbineRush, Direct and BoardRoom.',
   location: 'India',
   about:
     "I'm a commerce student in India, focused on core finance. Alongside my studies, I build products around it: a market simulator, a risk tool for everyday decisions and a wedding finance planner. Long term, I aim to work in high finance or build companies of my own.",
@@ -29,7 +29,16 @@ export const site = {
   year: 2026,
 } as const;
 
+// Most important first: finance work, then the other shipped products. The page numbers rows in this order.
 export const projects: Project[] = [
+  {
+    slug: 'crowdfade',
+    name: 'Crowd Fade',
+    line: 'A backtested Bitcoin strategy: with the trend, against the crowd.',
+    tech: ['TypeScript', 'OpenMarket', 'Binance data'],
+    // The PDF lives in public/. The indicator's code is private: don't add it here or to the repo.
+    primary: { label: 'PDF', href: '/crowd-fade-4h.pdf' },
+  },
   {
     slug: 'orderbook',
     name: 'Order Book',
@@ -47,14 +56,6 @@ export const projects: Project[] = [
     secondary: { label: 'GitHub', href: 'https://github.com/Parth-Bargoojar/EVA-Daily-EV-Risk-Engine' },
   },
   {
-    slug: 'boardroom',
-    name: 'BoardRoom',
-    line: 'A planning-board app set in a cinematic operations room.',
-    tech: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Supabase'],
-    primary: { label: 'Live', href: 'https://boardroom-studio.vercel.app/' },
-    secondary: { label: 'GitHub', href: 'https://github.com/Parth-Bargoojar/BoardRoom' },
-  },
-  {
     slug: 'shagun',
     name: 'Shagun',
     line: 'A wedding expense and finance planner for Indian families.',
@@ -63,11 +64,27 @@ export const projects: Project[] = [
     secondary: { label: 'App', href: 'https://shagunfinance.vercel.app/' },
   },
   {
-    slug: 'voidrush',
-    name: 'VoidRush',
+    slug: 'turbinerush',
+    name: 'TurbineRush',
     line: 'A first-person 3D endless flight game that runs in the browser.',
     tech: ['React', 'Three.js', 'TypeScript', 'Web Audio API'],
-    primary: { label: 'Live', href: 'https://getvoidrush.vercel.app/' },
-    secondary: { label: 'GitHub', href: 'https://github.com/Parth-Bargoojar/VoidRush' },
+    primary: { label: 'Live', href: 'https://turbinerush.vercel.app/' },
+    secondary: { label: 'GitHub', href: 'https://github.com/Parth-Bargoojar/TurbineRush' },
+  },
+  {
+    slug: 'direct',
+    name: 'Direct',
+    line: 'An unofficial app for Instagram DMs, with no Reels and no feed.',
+    tech: ['Android', 'Kotlin', 'Jetpack Compose'],
+    primary: { label: 'Website', href: 'https://getdirect.vercel.app/' },
+    secondary: { label: 'GitHub', href: 'https://github.com/Parth-Bargoojar/Direct-web' },
+  },
+  {
+    slug: 'boardroom',
+    name: 'BoardRoom',
+    line: 'A planning-board app set in a cinematic operations room.',
+    tech: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Supabase'],
+    primary: { label: 'Live', href: 'https://boardroom-studio.vercel.app/' },
+    secondary: { label: 'GitHub', href: 'https://github.com/Parth-Bargoojar/BoardRoom' },
   },
 ];
